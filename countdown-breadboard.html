@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countdown timer breadboard layout</title>
+<meta name="claude:search" content="An illustrated two-breadboard wiring layout for a 74LS-series countdown timer: 555 clock, 74LS173 register, 74LS191 down counter, NOR zero detector, 74LS157 mux, CD4511 decoder, two 7-segment displays and a transistor-driven buzzer. Pick a build step to see only its colour-coded jumper wires and read the exact hole for each wire end. Resembles a Fritzing breadboard view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ad);--line:light-dark(#e3e5ea,#272c35);--acc:light-dark(#c1121f,#ff6b72);--chip:light-dark(#f2f3f5,#1a1e25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.lede{max-width:70ch;margin:0 0 18px;color:var(--mute)}
+.steps{display:flex;gap:8px;padding-bottom:6px;margin-bottom:10px}
+.steps button{flex:none;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.sw{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+figure{margin:0}
+.board{overflow-x:auto;border-radius:10px}
+#bb{display:block;width:100%;min-width:900px;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+.wire .o{fill:none;stroke:rgba(0,0,0,.32);stroke-width:5;stroke-linecap:round}
+.wire .c{fill:none;stroke-width:3.2;stroke-linecap:round}
+.wire:hover .c{stroke-width:5}
+.wire{cursor:help}
+.wire.old{opacity:.14}
+.wire.hid{display:none}
+#bb.focus .wire{opacity:.1}
+#bb.focus .wire.hi{opacity:1}
+.val{font:600 7.5px system-ui,sans-serif;fill:#222;paint-order:stroke;stroke:#fff;stroke-width:2.4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;margin-top:28px}
+@media(min-width:980px){.cols{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td small{display:block;color:var(--mute);font-size:13px}
+tbody tr:hover{background:var(--chip)}
+.notes h2{font-size:20px}
+.notes li{margin-bottom:8px}
+.key{font-size:32px;font-weight:600;color:var(--acc);line-height:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>Countdown timer on two breadboards</h1>
+<p class="lede">The top board carries the count path: switches, register, counter, mux, decoder and displays. The bottom board holds the clock, logic gates, buttons and alert. Pick a build step to see only its wires; hover a wire for its signal.</p>
+
+<figure>
+<div class="steps scroll" id="steps" role="toolbar" aria-label="Build steps"></div>
+<div class="legend" id="legend"></div>
+<div class="board"><svg id="bb" role="img" aria-label="Two stacked breadboards. Top board: DIP switch, 74LS173, 74LS191, 74LS157, CD4511, tens and ones displays. Bottom board: Load and Pause buttons, 555, 74LS02, 74LS04, 74LS08, 74LS74, LED, 2N2222 and buzzer, with colour-coded jumper wires between them."></svg></div>
+<figcaption>Each chip sits under the chip it shares the most wires with: the 74LS02 is directly below the counter because it takes all four counter outputs. Hole names read board·row+column, for example 1·g20 is board 1, row g, column 20; T+/T− are the top rails and B+/B− the bottom rails.</figcaption>
+</figure>
+
+<div class="cols">
+<section>
+<h2 id="dt"></h2>
+<p id="dd" class="lede"></p>
+<table class="stack"><thead><tr><th>Step</th><th>Signal</th><th>From</th><th>To</th><th>Part on the run</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+<aside class="notes">
+<p class="key" id="count"></p>
+<p>wire runs, resistors and capacitors in this layout.</p>
+<h2>Before you power up</h2>
+<ul>
+<li>Seat every chip with its notch to the left, straddling the centre channel.</li>
+<li>Many full-size boards split each rail in the middle. If yours have a gap in the red and blue lines, add a short jumper across it on all four rails of both boards.</li>
+<li>Where a resistor is drawn on a long run, plug the resistor in next to the pin and finish the run with a jumper.</li>
+<li>The display pinout assumed is the common 10-pin type: bottom e, d, com, c, dp; top g, f, com, a, b. The body covers rows c to h, so its wires use rows a–b and i–j. Check your part.</li>
+<li>Cut jumpers to length and keep them flat; follow the colours here so a wrong wire stands out.</li>
+<li>This layout hasn't been built and tested. Check each pin against your datasheets.</li>
+</ul>
+</aside>
+</div>
+</main>
+
+<script>
+{
+const P=14,LEFT=5*P,TOP=2*P,BH=19,GAP=5;
+const RY={'T-':1.2,'T+':2.2,a:4,b:5,c:6,d:7,e:8,f:11,g:12,h:13,i:14,j:15,'B-':16.8,'B+':17.8};
+const by=b=>TOP+(b-1)*(BH+GAP)*P;
+const X=c=>LEFT+(c+0.5)*P;
+const Y=(b,r)=>by(b)+RY[r]*P;
+const C={p:'#d62828',g:'#1b1b1f',clk:'#e0a800',data:'#23974a',q:'#1f6fd1',ctl:'#ef7d00',zero:'#0a9a9a',disp:'#8a3ffc',alert:'#e0368a'};
+const GN={p:'+5 V',g:'Ground',clk:'Clock',data:'Switch / register data',q:'Counter Q0–Q3',ctl:'Load, Pause, load pulse',zero:'Zero and GO',disp:'Display',alert:'Alert'};
+const RN={'T+':'+5 V rail','B+':'+5 V rail','T-':'GND rail','B-':'GND rail'};
+const NM={SW:'DIP switch',BL:'Load button',BP:'Pause button',DT:'Tens display',DO:'Ones display'};
+
+const comps=[
+{id:'SW',k:'sw',b:1,c:2,n:8},
+{id:'U2',k:'ic',b:1,c:8,n:16,t:'74LS173'},
+{id:'U3',k:'ic',b:1,c:18,n:16,t:'74LS191'},
+{id:'U10',k:'ic',b:1,c:28,n:16,t:'74LS157'},
+{id:'U9',k:'ic',b:1,c:38,n:16,t:'CD4511'},
+{id:'DT',k:'disp',b:1,c:50,n:10,t:'Tens',lit:'bc'},
+{id:'DO',k:'disp',b:1,c:57,n:10,t:'Ones',lit:'abcdef'},
+{id:'BL',k:'btn',b:2,c:2,t:'LOAD'},
+{id:'BP',k:'btn',b:2,c:6,t:'PAUSE'},
+{id:'U1',k:'ic',b:2,c:11,n:8,t:'555'},
+{id:'U8',k:'ic',b:2,c:18,n:14,t:'74LS02'},
+{id:'U5',k:'ic',b:2,c:27,n:14,t:'74LS04'},
+{id:'U6',k:'ic',b:2,c:36,n:14,t:'74LS08'},
+{id:'U4',k:'ic',b:2,c:45,n:14,t:'74LS74'}];
+const CM=Object.fromEntries(comps.map(o=>[o.id,o]));
+const fixed={
+'Q.E':{b:2,c:56,s:'bot',k:'pin',nm:'2N2222 emitter'},'Q.B':{b:2,c:57,s:'bot',k:'pin',nm:'2N2222 base'},'Q.C':{b:2,c:58,s:'bot',k:'pin',nm:'2N2222 collector'},
+'LED.A':{b:2,c:54,s:'top',k:'skip',nm:'LED + (long leg)'},'LED.K':{b:2,c:55,s:'top',k:'skip',nm:'LED − (short leg)'},
+'BZ.+':{b:2,c:59,s:'top',k:'skip',nm:'Buzzer +'},'BZ.-':{b:2,c:62,s:'top',k:'skip',nm:'Buzzer −'},
+'N1':{b:1,c:47,s:'bot',k:'node',nm:'TEN̅ strip (lower)'},'N2':{b:1,c:47,s:'top',k:'node',nm:'TEN̅ strip (upper)'}};
+
+const pin=(id,n)=>{const o=CM[id];
+ if(o.k=='btn')return{b:o.b,c:o.c+(n==2||n==3?2:0),s:n<3?'bot':'top'};
+ const h=o.n/2;return n<=h?{b:o.b,c:o.c+n-1,s:'bot'}:{b:o.b,c:o.c+o.n-n,s:'top'}};
+
+const ROWS={top:{pin:['d','c','b','a'],disp:['b','a'],skip:['c','b','a'],node:['e','d','c','b','a']},
+ bot:{pin:['g','h','i','j'],disp:['i','j'],skip:['g','h','i','j'],node:['f','g','h','i','j']}};
+const used={};
+const hole=(b,c,s,k)=>{const key=b+':'+c+':'+s,i=used[key]||0;used[key]=i+1;const r=ROWS[s][k];if(i>=r.length)console.warn('full',key);return r[Math.min(i,r.length-1)]};
+
+const STEPS=[
+['Power rails','Bring 5 V into the bottom board, then join the rails of both boards so every red line is +5 V and every blue line is ground.'],
+['Chip power','Each chip gets +5 V and ground, plus a 100 nF capacitor across the top rails beside it.'],
+['Clock (555)','A 1 Hz astable built from 1 kΩ, 68 kΩ and 10 µF. CLK runs to the register, counter, 74LS74 and the NOT CLK inverter.'],
+['Switches → register','Each switch puts +5 V on its line; a 1 kΩ pull-down holds the line at 0 when the switch is off.'],
+['Register → counter','The register outputs feed the counter’s preset inputs. D/U̅ tied to +5 V makes it count down.'],
+['Load and Pause','Both buttons put +5 V on their signal, with a 1 kΩ pull-down. NOT LOAD enables the register.'],
+['Zero detector','Two NORs, two inverters and a third NOR make ZERO = 1 only at 0000.'],
+['GO and reload','GO = ZERO · NOT Pause. The 74LS74 turns GO into a one-clock load pulse, and NOR 4 gives the counter its active-low LOAD.'],
+['Display','TEN detects 10. The 74LS157 forces the ones digit to 0 at 10, the CD4511 drives the ones display, and TEN̅ lights the tens “0”.'],
+['Alert','ALERT = GO · NOT LOAD drives the 2N2222, which switches the buzzer and LED.']];
+
+const L=[
+[1,'p','+5 V from supply','PS+','R2:B+@1'],[1,'g','0 V from supply','PS-','R2:B-@2'],
+[1,'p','+5 V rail bridge','R2:B+@63','R2:T+@63'],[1,'g','GND rail bridge','R2:B-@1','R2:T-@1'],
+[1,'p','+5 V to board 1','R2:T+@4','R1:B+@4'],[1,'g','GND to board 1','R2:T-@5','R1:B-@5'],
+[1,'p','+5 V rail bridge','R1:B+@63','R1:T+@63'],[1,'g','GND rail bridge','R1:B-@1','R1:T-@1']];
+for(const[u,v,g]of[['U2',16,8],['U3',16,8],['U10',16,8],['U9',16,8],['U1',8,1],['U8',14,7],['U5',14,7],['U6',14,7],['U4',14,7]]){
+ const o=CM[u];L.push([2,'p',u+' VCC',u+'.'+v,'R:T+'],[2,'g',u+' GND',u+'.'+g,'R:B-'],[2,'p',u+' decoupling',`R${o.b}:T+@${o.c+2}`,`R${o.b}:T-@${o.c+2}`,'C:100nF'])}
+L.push(
+[3,'p','RESET held high','U1.4','R:B+'],[3,'p','R1 to +5 V','U1.7','R:T+','R:1k'],[3,'clk','R2 (pin 7 to 6)','U1.7','U1.6','R:68k'],
+[3,'clk','THR–TRIG link','U1.6','U1.2'],[3,'g','Timing capacitor (− leg to GND)','U1.2','R:B-','C:10µF'],[3,'g','Control capacitor','U1.5','R:T-','C:10nF'],
+[3,'clk','CLK','U1.3','U5.5'],[3,'clk','CLK','U5.5','U4.3'],[3,'clk','CLK','U1.3','U2.7'],[3,'clk','CLK','U2.7','U3.14'],
+[4,'p','Sw0 to +5 V','SW.8','R:T+'],[4,'p','Sw1 to +5 V','SW.7','R:T+'],[4,'p','Sw2 to +5 V','SW.6','R:T+'],[4,'p','Sw3 to +5 V','SW.5','R:T+'],
+[4,'g','Sw0 pull-down','SW.1','R:B-','R:1k'],[4,'g','Sw1 pull-down','SW.2','R:B-','R:1k'],[4,'g','Sw2 pull-down','SW.3','R:B-','R:1k'],[4,'g','Sw3 pull-down','SW.4','R:B-','R:1k'],
+[4,'data','Sw0','SW.1','U2.14'],[4,'data','Sw1','SW.2','U2.13'],[4,'data','Sw2','SW.3','U2.12'],[4,'data','Sw3','SW.4','U2.11'],
+[4,'g','M low','U2.1','R:B-'],[4,'g','N low','U2.2','R:B-'],[4,'g','CLR low','U2.15','R:T-'],
+[5,'data','Preset A','U2.3','U3.15'],[5,'data','Preset B','U2.4','U3.1'],[5,'data','Preset C','U2.5','U3.10'],[5,'data','Preset D','U2.6','U3.9'],
+[5,'p','D/U̅ high (count down)','U3.5','R:B+'],
+[6,'p','Load button +5 V','BL.4','R:T+'],[6,'g','Load pull-down','BL.2','R:B-','R:1k'],[6,'p','Pause button +5 V','BP.4','R:T+'],[6,'g','Pause pull-down','BP.2','R:B-','R:1k'],
+[6,'ctl','Load','BL.2','U5.3'],[6,'ctl','Load','BL.2','U8.11'],[6,'ctl','Pause','BP.2','U5.1'],[6,'ctl','Pause','BP.2','U3.4'],
+[6,'ctl','NOT LOAD','U5.4','U2.10'],[6,'ctl','NOT LOAD','U2.10','U2.9'],[6,'ctl','NOT LOAD','U5.4','U6.5'],
+[7,'q','Q0','U3.3','U8.2'],[7,'q','Q1','U3.2','U8.3'],[7,'q','Q2','U3.6','U8.5'],[7,'q','Q3','U3.7','U8.6'],
+[7,'zero','X','U8.1','U5.9'],[7,'zero','Y','U8.4','U5.11'],[7,'zero','X̅','U5.8','U8.8'],[7,'zero','Y̅','U5.10','U8.9'],[7,'zero','ZERO','U8.10','U6.1'],
+[8,'zero','NOT Pause','U5.2','U6.2'],[8,'zero','GO','U6.3','U6.4'],[8,'zero','GO','U6.3','U4.2'],
+[8,'p','CLR1̅ high','U4.1','R:B+'],[8,'p','PRE1̅ high','U4.4','R:B+'],[8,'p','PRE2̅ high','U4.10','R:T+'],[8,'p','CLR2̅ high','U4.13','R:T+'],
+[8,'clk','NOT CLK','U5.6','U4.11'],[8,'ctl','QA','U4.5','U4.12'],[8,'ctl','QA','U4.5','U6.9'],[8,'ctl','QB̅','U4.8','U6.10'],
+[8,'ctl','Load pulse LP','U6.8','U8.12'],[8,'ctl','LD̅ to counter','U8.13','U3.11'],
+[9,'q','Q0','U3.3','U10.2'],[9,'q','Q1','U3.2','U10.5'],[9,'q','Q2','U3.6','U10.11'],[9,'q','Q3','U3.7','U10.14'],
+[9,'q','Q1','U8.3','U6.12'],[9,'q','Q3','U8.6','U6.13'],
+[9,'disp','TEN','U6.11','U5.13'],[9,'disp','TEN','U6.11','U10.1'],
+[9,'g','Strobe low','U10.15','R:T-'],[9,'g','1B = 0','U10.3','R:B-'],[9,'g','2B = 0','U10.6','R:B-'],[9,'g','3B = 0','U10.10','R:T-'],[9,'g','4B = 0','U10.13','R:T-'],
+[9,'disp','BCD A','U10.4','U9.7'],[9,'disp','BCD B','U10.7','U9.1'],[9,'disp','BCD C','U10.9','U9.2'],[9,'disp','BCD D','U10.12','U9.6'],
+[9,'p','A pull-up','U9.7','R:B+','R:4.7k'],[9,'p','B pull-up','U9.1','R:B+','R:4.7k'],[9,'p','C pull-up','U9.2','R:B+','R:4.7k'],[9,'p','D pull-up','U9.6','R:B+','R:4.7k'],
+[9,'p','LT̅ high','U9.3','R:B+'],[9,'p','BI̅ high','U9.4','R:B+'],[9,'g','LE low','U9.5','R:B-'],
+[9,'disp','Segment a','U9.13','DO.7','R:330'],[9,'disp','Segment b','U9.12','DO.6','R:330'],[9,'disp','Segment c','U9.11','DO.4','R:330'],
+[9,'disp','Segment d','U9.10','DO.2','R:330'],[9,'disp','Segment e','U9.9','DO.1','R:330'],[9,'disp','Segment f','U9.15','DO.9','R:330'],[9,'disp','Segment g','U9.14','DO.10','R:330'],
+[9,'g','Ones common','DO.3','R:B-'],[9,'g','Ones common','DO.8','R:T-'],
+[9,'g','Tens common','DT.3','R:B-'],[9,'g','Tens common','DT.8','R:T-'],
+[9,'p','Tens b always on','DT.6','R:T+','R:330'],[9,'p','Tens c always on','DT.4','R:B+','R:330'],
+[9,'disp','TEN̅','U5.12','N1'],[9,'disp','TEN̅ across channel','N1','N2'],
+[9,'disp','Tens a','N2','DT.7','R:1k'],[9,'disp','Tens f','N2','DT.9','R:1k'],[9,'disp','Tens e','N1','DT.1','R:1k'],[9,'disp','Tens d','N1','DT.2','R:1k'],
+[10,'alert','ALERT to base','U6.6','Q.B','R:1k'],[10,'g','Emitter','Q.E','R:B-'],[10,'alert','Collector to buzzer −','Q.C','BZ.-'],
+[10,'p','Buzzer +','BZ.+','R:T+'],[10,'alert','Flyback diode (stripe to +)','BZ.-','BZ.+','D'],
+[10,'p','LED anode','LED.A','R:T+','R:330'],[10,'alert','LED cathode to collector','LED.K','Q.C']);
+
+const ep=(s,o)=>{
+ if(s=='PS+')return{b:2,x:LEFT-1.6*P,y:Y(2,'B+'),h:'red lead',nm:'5 V supply +'};
+ if(s=='PS-')return{b:2,x:LEFT-1.6*P,y:Y(2,'B-'),h:'black lead',nm:'5 V supply −'};
+ const m=s.match(/^R(\d)?:([TB][+-])(?:@(\d+))?$/);
+ if(m){const b=+(m[1]||o.b),c=+(m[3]||o.c);return{b,c,x:X(c),y:Y(b,m[2]),h:`${b}·${m[2]} ${c}`,nm:RN[m[2]]}}
+ if(fixed[s]){const f=fixed[s],r=hole(f.b,f.c,f.s,f.k);return{b:f.b,c:f.c,x:X(f.c),y:Y(f.b,r),h:`${f.b}·${r}${f.c}`,nm:f.nm}}
+ const[id,n]=s.split('.'),p=pin(id,+n),r=hole(p.b,p.c,p.s,CM[id].k=='disp'?'disp':'pin');
+ return{b:p.b,c:p.c,x:X(p.c),y:Y(p.b,r),h:`${p.b}·${r}${p.c}`,nm:`${NM[id]||id} pin ${n}`}};
+const isR=s=>s.startsWith('R')&&s.includes(':');
+const W=L.map(([st,g,lab,a,z,pt])=>{let A,Z;if(isR(a)&&!/@/.test(a)){Z=ep(z);A=ep(a,Z)}else{A=ep(a);Z=ep(z,A)}return{st,g,lab,A,Z,pt}});
+
+const PT=pt=>{if(!pt)return'';if(pt=='D')return'Diode, stripe toward +5 V';const v=pt.slice(2);
+ if(pt[0]=='R')return(v.endsWith('k')?v.replace('k',' kΩ'):v+' Ω')+' resistor';
+ return v.replace(/([0-9.]+)/,'$1 ')+' capacitor'};
+const short=pt=>pt=='D'?'':pt.slice(2);
+
+/* ---------- drawing ---------- */
+const svg=document.getElementById('bb');
+const WD=LEFT+66*P,HT=by(2)+BH*P+P;
+svg.setAttribute('viewBox',`0 0 ${WD} ${HT}`);
+let s='';
+for(const b of[1,2]){
+ const x0=X(1)-1.6*P,x1=X(63)+1.6*P,y0=by(b)+0.1*P,y1=by(b)+(BH-0.6)*P;
+ s+=`<text x="${x0}" y="${by(b)-0.45*P}" fill="currentColor" font-size="13" font-weight="600" font-family="Literata,serif">${b==1?'Board 1 (top): count path':'Board 2 (bottom): clock, logic, buttons, alert'}</text>`;
+ s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="8" fill="#f4f2ed" stroke="#cdc7bb"/>`;
+ s+=`<rect x="${x0+4}" y="${Y(b,'e')+0.75*P}" width="${x1-x0-8}" height="${1.5*P}" rx="3" fill="#e3ded3"/>`;
+ for(const[r,col,off]of[['T-','#2563eb',-0.62],['T+','#d62828',0.62],['B-','#2563eb',-0.62],['B+','#d62828',0.62]]){
+  const yy=Y(b,r)+off*P;s+=`<line x1="${X(1)-0.6*P}" x2="${X(63)+0.6*P}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="1.6"/>`;
+  s+=`<text x="${X(1)-1.15*P}" y="${Y(b,r)+3}" font-size="9" font-weight="700" fill="${col}" text-anchor="middle">${r[1]=='+'?'+':'−'}</text>`;
+  s+=`<text x="${X(63)+1.15*P}" y="${Y(b,r)+3}" font-size="9" font-weight="700" fill="${col}" text-anchor="middle">${r[1]=='+'?'+':'−'}</text>`}
+ let d='';
+ for(const r of Object.keys(RY))for(let c=1;c<=63;c++){const x=X(c),y=Y(b,r);d+=`M${x-1.7} ${y-1.7}h3.4v3.4h-3.4z`}
+ s+=`<path d="${d}" fill="#4a4a4a" opacity=".55"/>`;
+ for(const c of[1,5,10,15,20,25,30,35,40,45,50,55,60]){s+=`<text x="${X(c)}" y="${by(b)+3.15*P}" font-size="7" fill="#8a857b" text-anchor="middle">${c}</text><text x="${X(c)}" y="${by(b)+15.95*P}" font-size="7" fill="#8a857b" text-anchor="middle">${c}</text>`}
+ for(const r of'abcdefghij')s+=`<text x="${X(1)-1.05*P}" y="${Y(b,r)+2.5}" font-size="7" fill="#8a857b" text-anchor="middle">${r}</text>`;
+}
+/* supply */
+{const x0=0.4*P,x1=LEFT-1.6*P,y0=Y(2,'B-')-3.4*P,y1=Y(2,'B+')+0.9*P;
+ s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="5" fill="#2b2f36"/><text x="${(x0+x1)/2}" y="${y0+15}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">5 V</text><text x="${(x0+x1)/2}" y="${y0+27}" font-size="8" fill="#cfd3da" text-anchor="middle">supply</text>`;
+ s+=`<text x="${x1-6}" y="${Y(2,'B+')+3}" font-size="10" font-weight="700" fill="#ff6b6b" text-anchor="end">+</text><text x="${x1-6}" y="${Y(2,'B-')+3}" font-size="10" font-weight="700" fill="#9ab8ff" text-anchor="end">−</text>`}
+
+const seg=(cx,cy,lit)=>{const w=30,h=54,t=5.5,on='#ff2b2b',off='#3b1616',R=(k,x,y,ww,hh)=>`<rect x="${cx+x}" y="${cy+y}" width="${ww}" height="${hh}" rx="2" fill="${lit.includes(k)?on:off}"/>`;
+ return R('a',-w/2+3,-h/2,w-6,t)+R('b',w/2-t,-h/2+3,t,h/2-4)+R('c',w/2-t,1,t,h/2-4)+R('d',-w/2+3,h/2-t,w-6,t)+R('e',-w/2,1,t,h/2-4)+R('f',-w/2,-h/2+3,t,h/2-4)+R('g',-w/2+3,-t/2,w-6,t)+`<circle cx="${cx+w/2+5}" cy="${cy+h/2-2}" r="2.6" fill="${off}"/>`};
+
+for(const o of comps){const b=o.b;
+ if(o.k=='ic'||o.k=='sw'){
+  const n2=o.n/2,x0=X(o.c)-0.45*P,x1=X(o.c+n2-1)+0.45*P,y0=Y(b,'e')+0.35*P,y1=Y(b,'f')-0.35*P,ym=(y0+y1)/2;
+  for(let i=0;i<n2;i++){const x=X(o.c+i);s+=`<rect x="${x-1.6}" y="${Y(b,'e')-1}" width="3.2" height="${y0-Y(b,'e')+1}" fill="#b9bec6"/><rect x="${x-1.6}" y="${y1}" width="3.2" height="${Y(b,'f')-y1+1}" fill="#b9bec6"/>`}
+  if(o.k=='ic'){
+   s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="2.5" fill="#23262b"/><path d="M${x0} ${ym-4.5}a4.5 4.5 0 0 1 0 9z" fill="#4a4f58"/><circle cx="${x0+5}" cy="${y1-5}" r="1.6" fill="#8c929c"/>`;
+   s+=`<text x="${(x0+x1)/2+2}" y="${ym+3.5}" font-size="${o.n>8?9.5:8.5}" font-weight="600" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${o.id} ${o.t}</text>`;
+  }else{
+   s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="2.5" fill="#c8102e"/>`;
+   for(let i=0;i<4;i++){const x=X(o.c+i);s+=`<rect x="${x-4}" y="${ym-6}" width="8" height="13" rx="1.5" fill="#fff"/><rect x="${x-3}" y="${ym-5}" width="6" height="5" rx="1" fill="#555"/><text x="${x}" y="${y1-1.5}" font-size="6" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">S${i}</text>`}
+  }}
+ if(o.k=='btn'){const x0=X(o.c)-0.5*P,x1=X(o.c+2)+0.5*P,y0=Y(b,'e')-0.35*P,y1=Y(b,'f')+0.35*P;
+  s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="#2b2d31"/><circle cx="${(x0+x1)/2}" cy="${(y0+y1)/2-4}" r="9" fill="#5b6068" stroke="#1a1a1a"/><text x="${(x0+x1)/2}" y="${y1-4}" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${o.t}</text>`;
+  for(const[c,r]of[[o.c,'e'],[o.c+2,'e'],[o.c,'f'],[o.c+2,'f']])s+=`<circle cx="${X(c)}" cy="${Y(b,r)}" r="2" fill="#b9bec6"/>`}
+ if(o.k=='disp'){const x0=X(o.c)-0.5*P,x1=X(o.c+4)+0.5*P,y0=Y(b,'c')-0.5*P,y1=Y(b,'h')+0.5*P;
+  s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="#18181a"/>${seg((x0+x1)/2-3,(y0+y1)/2-5,o.lit)}<text x="${(x0+x1)/2}" y="${y1-5}" font-size="8" fill="#ddd" text-anchor="middle" font-family="system-ui,sans-serif">${o.t}</text>`}
+}
+/* transistor, LED, buzzer */
+{const b=2,x0=X(56)-0.45*P,x1=X(58)+0.45*P,yb=Y(b,'f')-0.3*P;
+ for(const c of[56,57,58])s+=`<rect x="${X(c)-1.2}" y="${yb}" width="2.4" height="${Y(b,'f')-yb+1}" fill="#b9bec6"/>`;
+ s+=`<path d="M${x0} ${yb}H${x1}A${(x1-x0)/2} ${1.35*P} 0 0 0 ${x0} ${yb}Z" fill="#1d1f23"/><text x="${X(57)}" y="${yb-3}" font-size="6" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">E B C</text><text x="${X(57)}" y="${Y(b,'e')-0.3*P}" font-size="7" fill="#555" text-anchor="middle" font-family="system-ui,sans-serif">2N2222</text>`;
+ const lx=(X(54)+X(55))/2,ly=Y(b,'d')+2;
+ s+=`<line x1="${X(54)}" y1="${Y(b,'e')}" x2="${X(54)}" y2="${ly}" stroke="#b9bec6" stroke-width="1.6"/><line x1="${X(55)}" y1="${Y(b,'e')}" x2="${X(55)}" y2="${ly}" stroke="#b9bec6" stroke-width="1.6"/><circle cx="${lx}" cy="${ly}" r="${0.62*P}" fill="#e01e1e" stroke="#8b0d0d"/><circle cx="${lx-2.5}" cy="${ly-2.5}" r="2" fill="#ff9a9a"/>`;
+ const bx=(X(59)+X(62))/2,byy=(Y(b,'e')+Y(b,'f'))/2;
+ s+=`<circle cx="${bx}" cy="${byy}" r="${1.75*P}" fill="#17181b"/><circle cx="${bx}" cy="${byy}" r="4" fill="#3a3c41"/><text x="${X(59)+2}" y="${Y(b,'e')+3}" font-size="9" font-weight="700" fill="#fff">+</text><text x="${bx}" y="${byy+15}" font-size="6.5" fill="#ccc" text-anchor="middle" font-family="system-ui,sans-serif">BUZZER</text>`}
+
+/* wires */
+const half=e=>e.y<by(e.b)+9.5*P?-1:1;
+const glyph=(pt,x,y,ang,col)=>{let a=ang;if(a>90)a-=180;if(a<-90)a+=180;let g='';
+ if(pt=='D')g=`<rect x="-8" y="-3.2" width="16" height="6.4" rx="1.2" fill="#1c1c1c"/><rect x="${ang>90||ang<-90?-7:4.5}" y="-3.2" width="2.6" height="6.4" fill="#d9d9d9"/>`;
+ else if(pt[0]=='R')g=`<rect x="-11" y="-3.8" width="22" height="7.6" rx="3.5" fill="#dcc08f" stroke="#8a6d3b" stroke-width=".7"/><rect x="-6" y="-3.8" width="2" height="7.6" fill="${col}"/><rect x="-1.5" y="-3.8" width="2" height="7.6" fill="#333"/><rect x="5" y="-3.8" width="2" height="7.6" fill="#c9a227"/>`;
+ else if(pt=='C:10µF')g=`<rect x="-7" y="-5" width="14" height="10" rx="2" fill="#1f4fa0"/><rect x="3" y="-5" width="3" height="10" fill="#cfd8ea"/>`;
+ else g=`<ellipse rx="5" ry="4" fill="#e39b3b" stroke="#9a5d14" stroke-width=".7"/>`;
+ let t='';if(pt!='D'&&pt!='C:100nF'){const r=a*Math.PI/180;t=`<text class="val" x="${x-Math.sin(r)*10}" y="${y+Math.cos(r)*10+2.5}" text-anchor="middle">${short(pt)}</text>`}
+ return`<g transform="translate(${x} ${y}) rotate(${ang})">${g}</g>${t}`};
+let ws='';
+W.forEach((w,i)=>{const A=w.A,Z=w.Z,dx=Z.x-A.x,dy=Z.y-A.y,len=Math.hypot(dx,dy)||1;let d,Q;
+ if(Math.abs(dx)<1){Q={x:A.x,y:(A.y+Z.y)/2};d=`M${A.x} ${A.y}L${Z.x} ${Z.y}`}
+ else{let nx=-dy/len,ny=dx/len;const ha=half(A),hz=half(Z);let want=ha==hz?ha:(i%2?1:-1);
+  if(Math.abs(ny)<0.15){if(i%2){nx=-nx;ny=-ny}}else if(Math.sign(ny)!=want){nx=-nx;ny=-ny}
+  const k=Math.min(len*0.18,3.6*P)+3;Q={x:(A.x+Z.x)/2+nx*k,y:(A.y+Z.y)/2+ny*k};d=`M${A.x} ${A.y}Q${Q.x} ${Q.y} ${Z.x} ${Z.y}`}
+ const t=len>8*P?0.2:0.5,u=1-t,col=C[w.g],mx=u*u*A.x+2*t*u*Q.x+t*t*Z.x,my=u*u*A.y+2*t*u*Q.y+t*t*Z.y,
+  ang=Math.atan2(u*(Q.y-A.y)+t*(Z.y-Q.y),u*(Q.x-A.x)+t*(Z.x-Q.x))*180/Math.PI;
+ w.el=i;
+ ws+=`<g class="wire" id="w${i}" data-st="${w.st}"><title>${w.lab}: ${A.nm} (${A.h}) → ${Z.nm} (${Z.h})${w.pt?' · '+PT(w.pt):''}</title><path class="o" d="${d}"/><path class="c" d="${d}" stroke="${col}"/>${w.pt?glyph(w.pt,mx,my,ang,col):''}<circle cx="${A.x}" cy="${A.y}" r="2.6" fill="${col}" stroke="#000" stroke-width=".8"/><circle cx="${Z.x}" cy="${Z.y}" r="2.6" fill="${col}" stroke="#000" stroke-width=".8"/></g>`});
+svg.innerHTML=s+ws;
+
+/* legend, steps, table */
+document.getElementById('legend').innerHTML=Object.keys(C).map(k=>`<span><span class="sw" style="background:${C[k]}"></span>${GN[k]}</span>`).join('');
+const stepsEl=document.getElementById('steps');
+stepsEl.innerHTML=`<button data-s="0">All steps</button>`+STEPS.map((x,i)=>`<button data-s="${i+1}">${i+1} · ${x[0]}</button>`).join('');
+document.getElementById('count').textContent=W.length;
+const tb=document.getElementById('tb'),dt=document.getElementById('dt'),dd=document.getElementById('dd');
+const wires=[...svg.querySelectorAll('.wire')];
+const show=n=>{
+ for(const b of stepsEl.children)b.setAttribute('aria-pressed',String(+b.dataset.s==n));
+ wires.forEach(g=>{const st=+g.dataset.st;g.classList.toggle('old',n>0&&st<n);g.classList.toggle('hid',n>0&&st>n)});
+ dt.textContent=n?`Step ${n}: ${STEPS[n-1][0]}`:'Every connection';
+ dd.textContent=n?STEPS[n-1][1]:'All runs in build order. Hover a row to find its wire on the boards.';
+ tb.innerHTML=W.map((w,i)=>[w,i]).filter(([w])=>!n||w.st==n).map(([w,i])=>`<tr data-i="${i}"><td>${w.st}</td><td><span class="sw" style="background:${C[w.g]}"></span>${w.lab}</td><td>${w.A.nm}<small>${w.A.h}</small></td><td>${w.Z.nm}<small>${w.Z.h}</small></td><td>${PT(w.pt)}</td></tr>`).join('');
+};
+stepsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.s)});
+stepsEl.addEventListener('keydown',e=>{if(e.key!='ArrowRight'&&e.key!='ArrowLeft')return;const bs=[...stepsEl.children],i=bs.indexOf(document.activeElement);if(i<0)return;const j=Math.max(0,Math.min(bs.length-1,i+(e.key=='ArrowRight'?1:-1)));bs[j].focus();bs[j].scrollIntoView({block:'nearest',inline:'nearest'});show(+bs[j].dataset.s)});
+tb.addEventListener('mouseover',e=>{const r=e.target.closest('tr');if(!r)return;svg.classList.add('focus');wires.forEach(g=>g.classList.remove('hi'));document.getElementById('w'+r.dataset.i)?.classList.add('hi')});
+tb.addEventListener('mouseleave',()=>{svg.classList.remove('focus');wires.forEach(g=>g.classList.remove('hi'))});
+show(0);
+}
+</script>
+</body>
+</html>
